@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>State Verbs & Action Verbs — Interactive Lesson</title>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5.1.0/index.min.css" rel="stylesheet">
+<style>
+:root {
+  --primary: #6C5CE7;
+  --primary-light: #A29BFE;
+  --secondary: #FF6B6B;
+  --accent: #FDCB6E;
+  --green: #00B894;
+  --blue: #0984E3;
+  --purple: #6C5CE7;
+  --orange: #E17055;
+  --pink: #FD79A8;
+  --bg: #F8F9FF;
+  --card-bg: #FFFFFF;
+  --text: #2D3436;
+  --text-light: #636E72;
+  --shadow: 0 8px 30px rgba(108,92,231,0.12);
+  --shadow-sm: 0 4px 15px rgba(108,92,231,0.08);
+  --radius: 20px;
+  --radius-sm: 14px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  overflow-x: hidden;
+  font-size: 20px;
+}
+
+.progress-bar {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 6px;
+  background: #E8E6FF;
+  z-index: 1000;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--pink));
+  width: 0%;
+  transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  border-radius: 0 3px 3px 0;
+}
+
+.nav {
+  position: fixed;
+  top: 6px; left: 0;
+  width: 100%;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(12px);
+  padding: 12px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 999;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.04);
+}
+.nav-title {
+  font-weight: 800;
+  font-size: 1.5rem;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-score {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, var(--accent), #FFEAA7);
+  padding: 8px 20px;
+  border-radius: 50px;
+  font-weight: 700;
+  font-size: 1.3rem;
+  box-shadow: 0 2px 10px rgba(253,203,110,0.3);
+}
+
+.hero {
+  margin-top: 56px;
+  padding: 60px 20px 80px;
+  text-align: center;
+  background: linear-gradient(160deg, #F0EDFF 0%, #FFF3E0 40%, #FFE8F0 100%);
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -60%; left: -60%;
+  width: 220%; height: 220%;
+  background: radial-gradient(circle, rgba(108,92,231,0.04) 0%, transparent 60%);
+  animation: heroFloat 25s infinite linear;
+}
+@keyframes heroFloat {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+.hero-content { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; }
+
+.hero h1 {
+  font-size: 4rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--primary), var(--pink));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 18px;
+  line-height: 1.25;
+}
+.hero .subtitle {
+  font-size: 1.9rem;
+  color: var(--text-light);
+  margin-bottom: 32px;
+}
+.hero-img {
+  max-width: 600px;
+  width: 94%;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 32px;
+}
+.start-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  border: none;
+  padding: 22px 52px;
+  border-radius: 50px;
+  font-size: 1.6rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 6px 25px rgba(108,92,231,0.35);
+  font-family: 'Nunito', sans-serif;
+}
+.start-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 35px rgba(108,92,231,0.45);
+}
+
+.section {
+  display: none;
+  max-width: 1050px;
+  margin: 0 auto;
+  padding: 40px 24px 70px;
+  animation: fadeIn 0.5s ease;
+}
+.section.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 45px;
+}
+.section-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 70px; height: 70px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  border-radius: 50%;
+  font-size: 2.2rem;
+  font-weight: 800;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 15px rgba(108,92,231,0.3);
+}
+.section-header h2 {
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+.section-header p {
+  color: var(--text-light);
+  font-size: 1.5rem;
+}
+
+.section-illustration {
+  max-width: 700px;
+  width: 95%;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin: 30px auto;
+  display: block;
+}
+
+.theory-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 38px;
+  margin-bottom: 30px;
+  box-shadow: var(--shadow-sm);
+  border-left: 7px solid var(--primary);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.theory-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.theory-card.green { border-left-color: var(--green); }
+.theory-card.orange { border-left-color: var(--orange); }
+.theory-card.purple { border-left-color: var(--purple); }
+.theory-card.pink { border-left-color: var(--pink); }
+.theory-card.blue { border-left-color: var(--blue); }
+
+.theory-card h3 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 18px;
+  color: var(--primary);
+}
+.theory-card.green h3 { color: #00856A; }
+.theory-card.orange h3 { color: var(--orange); }
+.theory-card.purple h3 { color: var(--purple); }
+.theory-card.pink h3 { color: var(--pink); }
+.theory-card.blue h3 { color: var(--blue); }
+
+.theory-card p {
+  color: var(--text-light);
+  margin-bottom: 16px;
+  font-size: 1.45rem;
+}
+
+.example-box {
+  background: #F4F3FF;
+  border-radius: var(--radius-sm);
+  padding: 24px;
+  margin: 18px 0;
+  border: 2px dashed #DDD8FF;
+}
+.example-box.green-bg { background: #F0FFF8; border-color: #C6F6E8; }
+.example-box.orange-bg { background: #FFF8F0; border-color: #FFE0C8; }
+.example-box.pink-bg { background: #FFF5FA; border-color: #FFD6EB; }
+
+.example {
+  margin: 14px 0;
+  font-size: 1.45rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  line-height: 1.7;
+}
+.example .label {
+  font-weight: 700;
+  color: var(--primary);
+  white-space: nowrap;
+  min-width: 130px;
+  font-size: 1.35rem;
+}
+.example .label.green-label { color: #00856A; }
+.example .label.orange-label { color: var(--orange); }
+.example .label.pink-label { color: var(--pink); }
+.example .label.blue-label { color: var(--blue); }
+.example .text { color: var(--text); font-size: 1.4rem; }
+.example .text b { color: var(--primary); font-size: 1.4rem; }
+.example .text b.green-b { color: #00856A; }
+.example .text b.orange-b { color: var(--orange); }
+.example .text b.red-b { color: var(--secondary); }
+.example .text b.purple-b { color: var(--purple); }
+.example .text b.blue-b { color: var(--blue); }
+.example .translation {
+  color: var(--text-light);
+  font-size: 1.2rem;
+  font-style: italic;
+  margin-top: 4px;
+}
+
+.highlight {
+  background: linear-gradient(135deg, var(--accent), #FFEAA7);
+  padding: 4px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 1.35rem;
+}
+
+.comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+  margin: 26px 0;
+}
+.comparison-side {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 32px;
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+  transition: transform 0.3s ease;
+}
+.comparison-side:hover { transform: translateY(-3px); }
+.comparison-side.state { border-top: 7px solid var(--primary); }
+.comparison-side.action { border-top: 7px solid var(--green); }
+.comparison-side h4 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid #F4F3FF;
+}
+.comparison-side.state h4 { color: var(--primary); }
+.comparison-side.action h4 { color: #00856A; }
+.comparison-side .side-example {
+  text-align: left;
+  margin: 16px 0;
+  font-size: 1.35rem;
+  padding: 16px 20px;
+  background: #F8F7FF;
+  border-radius: 10px;
+  line-height: 1.7;
+}
+.comparison-side .side-example b { color: var(--primary); font-size: 1.35rem; }
+.comparison-side .side-example .trans {
+  font-size: 1.15rem;
+  color: var(--text-light);
+  font-style: italic;
+}
+
+.tooltip-box {
+  background: linear-gradient(135deg, #FFF8F0, #FFF0E0);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 22px 26px;
+  margin: 22px 0;
+  font-size: 1.35rem;
+}
+.tooltip-box .tip-title {
+  font-weight: 700;
+  color: var(--orange);
+  margin-bottom: 10px;
+  font-size: 1.5rem;
+}
+
+.verb-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 22px 0;
+}
+.verb-tag {
+  padding: 14px 22px;
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 1.3rem;
+  border: 2px solid;
+}
+.verb-tag.state-tag {
+  background: #F4F3FF;
+  color: var(--primary);
+  border-color: #DDD8FF;
+}
+.verb-tag.action-tag {
+  background: #F0FFF8;
+  color: #00856A;
+  border-color: #C6F6E8;
+}
+.verb-tag.both-tag {
+  background: #FFF5FA;
+  color: var(--pink);
+  border-color: #FFD6EB;
+}
+
+.exercise-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 38px;
+  margin-bottom: 32px;
+  box-shadow: var(--shadow-sm);
+}
+.exercise-card h3 {
+  font-size: 1.7rem;
+  font-weight: 700;
+  margin-bottom: 26px;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sentence-exercise {
+  margin: 20px 0;
+  padding: 22px;
+  background: #F8F7FF;
+  border-radius: var(--radius-sm);
+  border: 2px solid transparent;
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+.sentence-exercise.correct {
+  border-color: var(--green);
+  background: #F0FFF8;
+}
+.sentence-exercise.wrong {
+  border-color: var(--secondary);
+  background: #FFF5F5;
+}
+
+.sentence-text {
+  font-size: 1.45rem;
+  line-height: 2;
+  color: var(--text);
+}
+.sentence-text .speaker {
+  font-weight: 700;
+  color: var(--primary);
+  font-size: 1.45rem;
+}
+
+.blank-input {
+  border: none;
+  border-bottom: 2px dashed var(--primary);
+  background: transparent;
+  padding: 5px 14px;
+  font-size: 1.4rem;
+  font-family: 'Nunito', sans-serif;
+  color: var(--primary);
+  font-weight: 600;
+  width: 200px;
+  outline: none;
+  transition: border-color 0.3s ease;
+  text-align: center;
+}
+.blank-input:focus {
+  border-bottom-color: var(--pink);
+}
+.blank-input.correct-input {
+  border-bottom: 2px solid var(--green);
+  color: var(--green);
+}
+.blank-input.wrong-input {
+  border-bottom: 2px solid var(--secondary);
+  color: var(--secondary);
+}
+
+.check-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  border: none;
+  padding: 18px 40px;
+  border-radius: 50px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(108,92,231,0.3);
+  font-family: 'Nunito', sans-serif;
+  margin-top: 22px;
+}
+.check-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(108,92,231,0.4);
+}
+
+.next-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, var(--green), #55EFC4);
+  color: white;
+  border: none;
+  padding: 20px 46px;
+  border-radius: 50px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0,184,148,0.3);
+  font-family: 'Nunito', sans-serif;
+  margin-top: 26px;
+}
+.next-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,184,148,0.4);
+}
+
+.feedback {
+  margin-top: 22px;
+  padding: 22px 26px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  display: none;
+  animation: fadeIn 0.3s ease;
+  font-size: 1.35rem;
+}
+.feedback.show { display: block; }
+.feedback.success {
+  background: #F0FFF8;
+  color: #00856A;
+  border: 2px solid #C6F6E8;
+}
+.feedback.error {
+  background: #FFF5F5;
+  color: var(--secondary);
+  border: 2px solid #FED7D7;
+}
+.feedback.info {
+  background: #EBF8FF;
+  color: var(--blue);
+  border: 2px solid #BEE3F8;
+}
+
+.results-section { text-align: center; padding: 50px 20px; }
+.results-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 52px;
+  box-shadow: var(--shadow);
+  max-width: 700px;
+  margin: 0 auto;
+}
+.results-emoji { font-size: 5.5rem; margin-bottom: 20px; }
+.results-card h2 { font-size: 2.8rem; font-weight: 800; margin-bottom: 16px; }
+.results-score {
+  font-size: 4rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--primary), var(--green));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin: 26px 0;
+}
+.results-details { color: var(--text-light); font-size: 1.45rem; margin-bottom: 32px; }
+.results-stars { font-size: 3.2rem; margin: 22px 0; }
+.restart-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, var(--accent), #FFEAA7);
+  color: var(--text);
+  border: none;
+  padding: 20px 46px;
+  border-radius: 50px;
+  font-size: 1.45rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(253,203,110,0.3);
+  font-family: 'Nunito', sans-serif;
+}
+.restart-btn:hover { transform: translateY(-2px); }
+
+.dual-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 22px 0;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.dual-table th {
+  padding: 20px 26px;
+  font-weight: 700;
+  font-size: 1.3rem;
+  text-align: left;
+}
+.dual-table th.state-h {
+  background: var(--primary);
+  color: white;
+}
+.dual-table th.action-h {
+  background: var(--green);
+  color: white;
+}
+.dual-table td {
+  padding: 18px 26px;
+  font-size: 1.3rem;
+  border-bottom: 1px solid #F0EDFF;
+  vertical-align: top;
+  line-height: 1.7;
+}
+.dual-table tr:last-child td { border-bottom: none; }
+.dual-table .state-col { background: #F8F7FF; }
+.dual-table .action-col { background: #F0FFF8; }
+
+.dual-table-perm {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 22px 0;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.dual-table-perm th {
+  padding: 20px 26px;
+  font-weight: 700;
+  font-size: 1.3rem;
+  text-align: left;
+}
+.dual-table-perm th.perm-h {
+  background: var(--purple);
+  color: white;
+}
+.dual-table-perm th.temp-h {
+  background: var(--pink);
+  color: white;
+}
+.dual-table-perm td {
+  padding: 18px 26px;
+  font-size: 1.3rem;
+  border-bottom: 1px solid #FFF0F5;
+  vertical-align: top;
+  line-height: 1.7;
+}
+.dual-table-perm tr:last-child td { border-bottom: none; }
+.dual-table-perm .perm-col { background: #F5F0FF; }
+.dual-table-perm .temp-col { background: #FFF5FA; }
+
+.dual-table-like {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 22px 0;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.dual-table-like th {
+  padding: 20px 26px;
+  font-weight: 700;
+  font-size: 1.3rem;
+  text-align: left;
+}
+.dual-table-like th.like-h {
+  background: var(--blue);
+  color: white;
+}
+.dual-table-like th.cont-h {
+  background: var(--orange);
+  color: white;
+}
+.dual-table-like td {
+  padding: 18px 26px;
+  font-size: 1.3rem;
+  border-bottom: 1px solid #FFF5F0;
+  vertical-align: top;
+  line-height: 1.7;
+}
+.dual-table-like tr:last-child td { border-bottom: none; }
+.dual-table-like .like-col { background: #F0F8FF; }
+.dual-table-like .cont-col { background: #FFF8F0; }
+
+small { font-size: 0.85em; }
+
+@media (max-width: 768px) {
+  .hero h1 { font-size: 2.8rem; }
+  .hero .subtitle { font-size: 1.5rem; }
+  .comparison { grid-template-columns: 1fr; }
+  .theory-card { padding: 26px; }
+  .exercise-card { padding: 26px; }
+  .blank-input { width: 160px; }
+  .section-header h2 { font-size: 2.2rem; }
+  .section-header p { font-size: 1.3rem; }
+  .dual-table th, .dual-table td { padding: 16px 18px; font-size: 1.15rem; }
+  .dual-table-perm th, .dual-table-perm td { padding: 16px 18px; font-size: 1.15rem; }
+  .dual-table-like th, .dual-table-like td { padding: 16px 18px; font-size: 1.15rem; }
+  .verb-tag { padding: 12px 18px; font-size: 1.15rem; }
+  body { font-size: 18px; }
+}
+@media (max-width: 480px) {
+  .hero h1 { font-size: 2.2rem; }
+  .hero-img { max-width: 360px; }
+  .section-illustration { max-width: 98%; }
+  .nav { padding: 10px 16px; }
+  .nav-title { font-size: 1.25rem; }
+  .nav-score { font-size: 1.15rem; padding: 6px 14px; }
+  .blank-input { width: 130px; font-size: 1.2rem; }
+  .start-btn { padding: 20px 38px; font-size: 1.4rem; }
+  .hero .subtitle { font-size: 1.3rem; }
+  .section-header h2 { font-size: 1.9rem; }
+  .section-number { width: 58px; height: 58px; font-size: 1.8rem; }
+  .theory-card h3 { font-size: 1.4rem; }
+  .theory-card p { font-size: 1.25rem; }
+  .example { font-size: 1.25rem; }
+  .example .text { font-size: 1.22rem; }
+  .sentence-text { font-size: 1.25rem; }
+  .exercise-card h3 { font-size: 1.4rem; }
+  .next-btn { font-size: 1.3rem; padding: 18px 40px; }
+  .check-btn { font-size: 1.25rem; padding: 16px 34px; }
+}
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: #CBD5E0; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+<div class="nav">
+  <div class="nav-title">📘 State & Action Verbs</div>
+  <div class="nav-score"><span class="star">⭐</span> <span id="scoreDisplay">0</span> points</div>
+</div>
+
+<!-- HERO -->
+<div class="hero" id="heroSection">
+  <div class="hero-content">
+    <h1>📘 State Verbs & Action Verbs</h1>
+    <p class="subtitle">Understanding the difference between states and actions!</p>
+    <img src="https://image.qwenlm.ai/public_source/8014bfd2-c65d-4cdd-bbef-ab663d7c84a2/18cdb3818-a0da-4201-8308-48cf6b96ff03.png" alt="State vs Action" class="hero-img">
+    <br>
+    <button class="start-btn" onclick="startLesson()">🚀 Start the Lesson</button>
+  </div>
+</div>
+
+<!-- SECTION 1: States and Actions -->
+<div class="section" id="section1">
+  <div class="section-header">
+    <div class="section-number">1</div>
+    <h2>🔵 States vs Actions</h2>
+    <p>What's the difference between a State and an Action?</p>
+  </div>
+
+  <img src="https://image.qwenlm.ai/public_source/8014bfd2-c65d-4cdd-bbef-ab663d7c84a2/18cdb3818-a0da-4201-8308-48cf6b96ff03.png" alt="State vs Action illustration" class="section-illustration">
+
+  <div class="comparison">
+    <div class="comparison-side state">
+      <h4>🔵 STATE</h4>
+      <p style="font-size:1.3rem;color:var(--text-light);margin-bottom:18px;">Something that <b>doesn't change</b>, stays the same</p>
+      <div class="side-example">
+        The flat <b>is</b> clean.
+      </div>
+      <div class="side-example">
+        The farmer <b>owns</b> the land.
+      </div>
+      <div class="side-example">
+        The box <b>contained</b> old books.
+      </div>
+      <p style="font-size:1.15rem;color:var(--secondary);margin-top:16px;font-weight:600;">⚠️ State verbs are NOT used in the continuous form!</p>
+      <div class="side-example" style="background:#FFF5F5;border:1px solid #FED7D7;">
+        NOT The farmer <b>is owning</b> the land. ❌
+      </div>
+    </div>
+    <div class="comparison-side action">
+      <h4>🟢 ACTION</h4>
+      <p style="font-size:1.3rem;color:var(--text-light);margin-bottom:18px;">Something that <b>is happening</b>, an event</p>
+      <div class="side-example">
+        I <b>am cleaning</b> the flat.
+      </div>
+      <div class="side-example">
+        The farmer <b>is buying</b> the land.
+      </div>
+      <div class="side-example">
+        He <b>put</b> the books in the box.
+      </div>
+      <p style="font-size:1.15rem;color:var(--green);margin-top:16px;font-weight:600;">✅ Action verbs can be used in Simple and Continuous!</p>
+      <div class="side-example" style="background:#F0FFF8;border:1px solid #C6F6E8;">
+        He <b>put / is putting</b> everything away. ✅
+      </div>
+    </div>
+  </div>
+
+  <div class="theory-card purple">
+    <h3>📋 List of State Verbs</h3>
+    <p>These verbs are usually NOT used in the Continuous form:</p>
+    <div class="verb-tags">
+      <span class="verb-tag state-tag">be</span>
+      <span class="verb-tag state-tag">believe</span>
+      <span class="verb-tag state-tag">belong</span>
+      <span class="verb-tag state-tag">consist of</span>
+      <span class="verb-tag state-tag">contain</span>
+      <span class="verb-tag state-tag">depend on</span>
+      <span class="verb-tag state-tag">deserve</span>
+      <span class="verb-tag state-tag">exist</span>
+      <span class="verb-tag state-tag">hate</span>
+      <span class="verb-tag state-tag">know</span>
+      <span class="verb-tag state-tag">like</span>
+      <span class="verb-tag state-tag">love</span>
+      <span class="verb-tag state-tag">matter</span>
+      <span class="verb-tag state-tag">mean</span>
+      <span class="verb-tag state-tag">own</span>
+      <span class="verb-tag state-tag">need</span>
+      <span class="verb-tag state-tag">prefer</span>
+      <span class="verb-tag state-tag">remember</span>
+      <span class="verb-tag state-tag">resemble</span>
+      <span class="verb-tag state-tag">seem</span>
+      <span class="verb-tag state-tag">understand</span>
+    </div>
+  </div>
+
+  <div class="tooltip-box">
+    <div class="tip-title">💡 Remember!</div>
+    <p><b>State</b> = something that doesn't change (condition, feeling, possession)<br>
+    <b>Action</b> = something that happens (action, process, event)</p>
+  </div>
+
+  <div style="text-align:center;margin-top:30px;">
+    <button class="next-btn" onclick="goToSection(2)">Next →</button>
+  </div>
+</div>
+
+<!-- SECTION 2: I think / I'm thinking -->
+<div class="section" id="section2">
+  <div class="section-header">
+    <div class="section-number">2</div>
+    <h2>🤔 I think / I'm thinking</h2>
+    <p>Same verbs — different meanings!</p>
+  </div>
+
+  <img src="https://image.qwenlm.ai/public_source/8014bfd2-c65d-4cdd-bbef-ab663d7c84a2/167e986a2-6059-41d9-b75a-7c948643d23e.png" alt="I think vs I'm thinking" class="section-illustration">
+
+  <div class="theory-card">
+    <h3>Some verbs can be both State and Action!</h3>
+    <p>The meaning changes depending on the context:</p>
+
+    <table class="dual-table">
+      <thead>
+        <tr>
+          <th class="state-h" style="width:50%">🔵 STATE (Simple)</th>
+          <th class="action-h" style="width:50%">🟢 ACTION (Simple / Continuous)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="state-col">
+            <b>I think</b> you're right.<br>
+            <small style="color:var(--text-light);">= believe</small>
+          </td>
+          <td class="action-col">
+            <b>I'm thinking</b> about the problem.<br>
+            <small style="color:var(--text-light);">= considering</small>
+          </td>
+        </tr>
+        <tr>
+          <td class="state-col">
+            We <b>have</b> three cars.<br>
+            <small style="color:var(--text-light);">= own</small>
+          </td>
+          <td class="action-col">
+            We're <b>having</b> lunch.<br>
+            <small style="color:var(--text-light);">= eating</small>
+          </td>
+        </tr>
+        <tr>
+          <td class="state-col">
+            I <b>come</b> from Sweden.<br>
+            <small style="color:var(--text-light);">= I was born there / I live there</small>
+          </td>
+          <td class="action-col">
+            I'm <b>coming</b> from Sweden.<br>
+            <small style="color:var(--text-light);">= travelling from</small>
+          </td>
+        </tr>
+        <tr>
+          <td class="state-col">
+            I <b>see</b> your problem.<br>
+            <small style="color:var(--text-light);">= understand</small>
+          </td>
+          <td class="action-col">
+            Mark <b>is seeing</b> his boss.<br>
+            <small style="color:var(--text-light);">= meeting</small>
+          </td>
+        </tr>
+        <tr>
+          <td class="state-col">
+            Do you <b>see</b> that house?<br>
+            <small style="color:var(--text-light);">= is it visible?</small>
+          </td>
+          <td class="action-col">
+            I <b>see</b> Daniel quite often.<br>
+            <small style="color:var(--text-light);">= I meet him</small>
+          </td>
+        </tr>
+        <tr>
+          <td class="state-col">
+            This picture <b>looks</b> nice.
+          </td>
+          <td class="action-col">
+            I'm <b>looking</b> at this picture.<br>
+            <small style="color:var(--text-light);">= I'm viewing it</small>
+          </td>
+        </tr>
+        <tr>
+          <td class="state-col">
+            She <b>appears</b> very nervous.<br>
+            <small style="color:var(--text-light);">= seems</small>
+          </td>
+          <td class="action-col">
+            She <b>appeared / was appearing</b> in a film.<br>
+            <small style="color:var(--text-light);">= was acting in</small>
+          </td>
+        </tr>
+        <tr>
+          <td class="state-col">
+            The bag <b>weighed</b> five kilos.<br>
+            <small style="color:var(--text-light);">= was that weight</small>
+          </td>
+          <td class="action-col">
+            They <b>weighed / were weighing</b> my bag.<br>
+            <small style="color:var(--text-light);">= measured the weight</small>
+          </td>
+        </tr>
+        <tr>
+          <td class="state-col">
+            The coat <b>fits</b>.<br>
+            <small style="color:var(--text-light);">= is the right size</small>
+          </td>
+          <td class="action-col">
+            I'm <b>fitting</b> a lock to the window.<br>
+            <small style="color:var(--text-light);">= installing</small>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="theory-card pink">
+    <h3> Permanent Quality vs Temporary Behaviour</h3>
+    <p>The verb <b>be</b> can be used in the Continuous form when talking about <b>a person's behaviour</b> (not about objects!):</p>
+
+    <table class="dual-table-perm">
+      <thead>
+        <tr>
+          <th class="perm-h" style="width:50%"> PERMANENT QUALITY</th>
+          <th class="temp-h" style="width:50%">🩷 TEMPORARY BEHAVIOUR</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="perm-col">
+            Claire <b>is</b> a very sociable person.
+          </td>
+          <td class="temp-col">
+            Andrew <b>is being</b> very sociable today.
+          </td>
+        </tr>
+        <tr>
+          <td class="perm-col">
+            That man <b>is</b> an idiot.
+          </td>
+          <td class="temp-col">
+            You <b>are being</b> an idiot this morning.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="theory-card blue">
+    <h3>💡 am/is/are being — only for behaviour!</h3>
+    <p>We use <b>am/is/are being</b> only to talk about <b>people's behaviour</b>, not about other things.</p>
+    <div class="example-box" style="background:#EBF8FF;border-color:#BEE3F8;">
+      <div class="example"><span class="label blue-label">I'm better</span><span class="text">now, <b class="blue-b">thanks</b>.</span></div>
+      <div class="example"><span class="label blue-label">Are you</span><span class="text"><b class="blue-b">ready</b>?</span></div>
+      <div class="example"><span class="label blue-label">Is anyone</span><span class="text"><b class="blue-b">interested</b>?</span></div>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:30px;">
+    <button class="next-btn" onclick="goToSection(3)">Next →</button>
+  </div>
+</div>
+
+<!-- SECTION 3: I like / I'm liking -->
+<div class="section" id="section3">
+  <div class="section-header">
+    <div class="section-number">3</div>
+    <h2> I like / I'm liking</h2>
+    <p>Permanent state vs short period of time</p>
+  </div>
+
+  <img src="https://image.qwenlm.ai/public_source/8014bfd2-c65d-4cdd-bbef-ab663d7c84a2/10517ec12-c0cc-4a49-bded-1877c645c30f.png" alt="I like vs I'm loving" class="section-illustration">
+
+  <div class="theory-card orange">
+    <h3>Some State Verbs can be used in the Continuous!</h3>
+    <p>When talking about a <b>short period of time</b>, we can use some "state verbs" in the Continuous:</p>
+
+    <table class="dual-table-like">
+      <thead>
+        <tr>
+          <th class="like-h" style="width:50%"> PERMANENT STATE (Simple)</th>
+          <th class="cont-h" style="width:50%">🟠 SHORT PERIOD (Continuous)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="like-col">
+            I <b>love / enjoy</b> parties.
+          </td>
+          <td class="cont-col">
+            I'm <b>loving / enjoying</b> this party.
+          </td>
+        </tr>
+        <tr>
+          <td class="like-col">
+            I <b>like</b> school.
+          </td>
+          <td class="cont-col">
+            I'm <b>liking</b> school much better now.
+          </td>
+        </tr>
+        <tr>
+          <td class="like-col">
+            Holidays <b>cost</b> a lot of money.
+          </td>
+          <td class="cont-col">
+            This trip <b>is costing</b> me a lot of money.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tooltip-box">
+    <div class="tip-title">💡 When there is no difference</div>
+    <p>Sometimes you can use either the Simple or the Continuous <b>with no difference in meaning</b>:</p>
+    <div class="example-box orange-bg">
+      <div class="example"><span class="text">You <b class="orange-b">look</b> well.</span> <span class="text">= You <b class="orange-b">'re looking</b> well.</span></div>
+      <div class="example"><span class="text">We <b class="orange-b">feel</b> a bit sad.</span> <span class="text">= We <b class="orange-b">'re feeling</b> a bit sad.</span></div>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:30px;">
+    <button class="next-btn" onclick="goToSection(4)">📝 To Exercises →</button>
+  </div>
+</div>
+
+<!-- SECTION 4: Exercise A -->
+<div class="section" id="section4">
+  <div class="section-header">
+    <div class="section-number">A</div>
+    <h2>📝 Exercise A</h2>
+    <p>Tom is talking about himself. Decide: State or Action?</p>
+  </div>
+
+  <div class="exercise-card">
+    <h3>🎯 Identify the verb type: State or Action</h3>
+    <div style="background:#F8F7FF;border-radius:var(--radius-sm);padding:26px;margin-bottom:24px;">
+      <p style="font-size:1.25rem;color:var(--text-light);margin-bottom:22px;">Tom is on the Internet. He's telling people about himself. Say which verbs express <b>states</b> and which express <b>actions</b>.</p>
+
+      <div class="sentence-exercise" id="exA1">
+        <p class="sentence-text"><b>Example:</b> I surf the Net most evenings. → <span style="color:var(--green);font-weight:700;">action</span></p>
+      </div>
+
+      <div class="sentence-exercise" id="exA2">
+        <p class="sentence-text"><b>1.</b> My flat is in the town centre. → 
+          <select class="blank-input" id="exA2sel" style="width:150px;">
+            <option value="">choose...</option>
+            <option value="state">state</option>
+            <option value="action">action</option>
+          </select>
+        </p>
+      </div>
+
+      <div class="sentence-exercise" id="exA3">
+        <p class="sentence-text"><b>2.</b> I drive a taxi in the daytime. → 
+          <select class="blank-input" id="exA3sel" style="width:150px;">
+            <option value="">choose...</option>
+            <option value="state">state</option>
+            <option value="action">action</option>
+          </select>
+        </p>
+      </div>
+
+      <div class="sentence-exercise" id="exA4">
+        <p class="sentence-text"><b>3.</b> I own two cars. → 
+          <select class="blank-input" id="exA4sel" style="width:150px;">
+            <option value="">choose...</option>
+            <option value="state">state</option>
+            <option value="action">action</option>
+          </select>
+        </p>
+      </div>
+
+      <div class="sentence-exercise" id="exA5">
+        <p class="sentence-text"><b>4.</b> I go to lots of parties. → 
+          <select class="blank-input" id="exA5sel" style="width:150px;">
+            <option value="">choose...</option>
+            <option value="state">state</option>
+            <option value="action">action</option>
+          </select>
+        </p>
+      </div>
+
+      <div class="sentence-exercise" id="exA6">
+        <p class="sentence-text"><b>5.</b> I love football. → 
+          <select class="blank-input" id="exA6sel" style="width:150px;">
+            <option value="">choose...</option>
+            <option value="state">state</option>
+            <option value="action">action</option>
+          </select>
+        </p>
+      </div>
+    </div>
+    <button class="check-btn" onclick="checkExerciseA()">✅ Check Answers</button>
+    <div class="feedback" id="feedbackA"></div>
+  </div>
+
+  <div style="text-align:center;margin-top:30px;">
+    <button class="next-btn" onclick="goToSection(5)">Next →</button>
+  </div>
+</div>
+
+<!-- SECTION 5: Exercise B -->
+<div class="section" id="section5">
+  <div class="section-header">
+    <div class="section-number">B</div>
+    <h2>📝 Exercise B</h2>
+    <p>Choose the correct verb form</p>
+  </div>
+
+  <img src="https://image.qwenlm.ai/public_source/8014bfd2-c65d-4cdd-bbef-ab663d7c84a2/1eacb27c4-5b70-4390-aeea-6ffde1a220f4.png" alt="Emma and Matthew looking at photos" class="section-illustration">
+
+  <div class="exercise-card">
+    <h3>💬 Conversation: Emma and Matthew</h3>
+    <div style="background:#F8F7FF;border-radius:var(--radius-sm);padding:26px;margin-bottom:24px;">
+      <p style="font-size:1.25rem;color:var(--text-light);margin-bottom:22px;">Choose the correct form of the verb for each gap.</p>
+
+      <div class="sentence-text" style="margin:16px 0;">
+        <span class="speaker">Emma:</span> Hi, Matthew. What do you look / <b>are you looking</b> at?
+      </div>
+      <div class="sentence-text" style="margin:16px 0;">
+        <span class="speaker">Matthew:</span> Oh, hi. These are photos of me when I was a child.
+      </div>
+      <div class="sentence-text" style="margin:16px 0;">
+        <span class="speaker">Emma:</span> Oh, look at this one.
+      </div>
+      <div class="sentence-exercise" id="exB1">
+        <p class="sentence-text"><b>(1)</b> <select class="blank-input" id="exB1sel" style="width:190px;">
+          <option value="">choose...</option>
+          <option value="I think">I think</option>
+          <option value="I'm thinking">I'm thinking</option>
+        </select> you look lovely, Matthew.</p>
+      </div>
+      <div class="sentence-exercise" id="exB2">
+        <p class="sentence-text"><b>(2)</b> <select class="blank-input" id="exB2sel" style="width:190px;">
+          <option value="">choose...</option>
+          <option value="I have">I have</option>
+          <option value="I'm having">I'm having</option>
+        </select> some more photos here.</p>
+      </div>
+      <div class="sentence-text" style="margin:16px 0;">
+        <span class="speaker">Matthew:</span> Look at this. Why such a big coat? It was my brother's. That's why (3) it <b>didn't fit</b> / wasn't fitting properly.
+      </div>
+      <div class="sentence-exercise" id="exB4">
+        <p class="sentence-text"><b>(4)</b> <select class="blank-input" id="exB4sel" style="width:170px;">
+          <option value="">choose...</option>
+          <option value="I see">I see</option>
+          <option value="I'm seeing">I'm seeing</option>
+        </select>. And
+      </div>
+      <div class="sentence-exercise" id="exB5">
+        <p class="sentence-text"><b>(5)</b> <select class="blank-input" id="exB5sel" style="width:170px;">
+          <option value="">choose...</option>
+          <option value="you have">you have</option>
+          <option value="you're having">you're having</option>
+        </select> your tea here. And in this one
+      </div>
+      <div class="sentence-exercise" id="exB6">
+        <p class="sentence-text"><b>(6)</b> <select class="blank-input" id="exB6sel" style="width:190px;">
+          <option value="">choose...</option>
+          <option value="you think">you think</option>
+          <option value="you're thinking">you're thinking</option>
+        </select> about something very serious.</p>
+      </div>
+      <div class="sentence-text" style="margin:16px 0;">
+        <span class="speaker">Matthew:</span> This is a photo of the village
+      </div>
+      <div class="sentence-exercise" id="exB7">
+        <p class="sentence-text"><b>(7)</b> <select class="blank-input" id="exB7sel" style="width:170px;">
+          <option value="">choose...</option>
+          <option value="I come">I come</option>
+          <option value="I'm coming">I'm coming</option>
+        </select> from.</p>
+      </div>
+      <div class="sentence-text" style="margin:16px 0;">
+        <span class="speaker">Emma:</span> Oh, that's nice.
+      </div>
+      <div class="sentence-exercise" id="exB8">
+        <p class="sentence-text"><b>(8)</b> And I caught this fish, look. <select class="blank-input" id="exB8sel" style="width:190px;">
+          <option value="">choose...</option>
+          <option value="It weighed">It weighed</option>
+          <option value="It was weighing">It was weighing</option>
+        </select> about half a kilo.</p>
+      </div>
+    </div>
+    <button class="check-btn" onclick="checkExerciseB()">✅ Check Answers</button>
+    <div class="feedback" id="feedbackB"></div>
+  </div>
+
+  <div style="text-align:center;margin-top:30px;">
+    <button class="next-btn" onclick="goToSection(6)">Next →</button>
+  </div>
+</div>
+
+<!-- SECTION 6: Exercise C -->
+<div class="section" id="section6">
+  <div class="section-header">
+    <div class="section-number">C</div>
+    <h2>📝 Exercise C</h2>
+    <p>Put the verb in the correct form</p>
+  </div>
+
+  <div class="exercise-card">
+    <h3>️ Put in the correct form</h3>
+
+    <div style="background:#F8F7FF;border-radius:var(--radius-sm);padding:26px;margin-bottom:22px;">
+      <p class="sentence-text"><b>Examples:</b></p>
+      <p class="sentence-text">Daniel is doing some of the work. He <b style="color:var(--green);">is being</b> very helpful at the moment.</p>
+      <p class="sentence-text">I <b style="color:var(--green);">'m</b> tired. I want to go home.</p>
+    </div>
+
+    <div class="sentence-exercise" id="exC1">
+      <p class="sentence-text"><b>1.</b> The children <input type="text" class="blank-input" id="exC1a" placeholder="be"> very polite today. They don't usually behave so well.</p>
+    </div>
+
+    <div class="sentence-exercise" id="exC2">
+      <p class="sentence-text"><b>2.</b> I'm afraid Melanie can't come because she <input type="text" class="blank-input" id="exC2a" placeholder="be"> ill.</p>
+    </div>
+
+    <div class="sentence-exercise" id="exC3">
+      <p class="sentence-text"><b>3.</b> Of course you can understand it. You <input type="text" class="blank-input" id="exC3a" placeholder="..." style="width:240px;"> stupid, that's all.</p>
+    </div>
+
+    <div class="sentence-exercise" id="exC4">
+      <p class="sentence-text"><b>4.</b> We <input type="text" class="blank-input" id="exC4a" placeholder="..." style="width:260px;"> interested in doing a course here.</p>
+    </div>
+
+    <div class="sentence-exercise" id="exC5">
+      <p class="sentence-text"><b>5.</b> Vicky <input type="text" class="blank-input" id="exC5a" placeholder="..." style="width:260px;"> very lazy at the moment. She's done no work at all today.</p>
+    </div>
+
+    <button class="check-btn" onclick="checkExerciseC()">✅ Check Answers</button>
+    <div class="feedback" id="feedbackC"></div>
+  </div>
+
+  <div style="text-align:center;margin-top:30px;">
+    <button class="next-btn" onclick="goToSection(7)">Next →</button>
+  </div>
+</div>
+
+<!-- SECTION 7: Exercise D -->
+<div class="section" id="section7">
+  <div class="section-header">
+    <div class="section-number">D</div>
+    <h2>📝 Exercise D</h2>
+    <p>Write a sentence that logically follows the previous one</p>
+  </div>
+
+  <div class="exercise-card">
+    <h3>🔗 Match the sentence pairs</h3>
+
+    <div style="background:#F8F7FF;border-radius:var(--radius-sm);padding:26px;margin-bottom:26px;">
+      <p style="font-size:1.25rem;color:var(--text-light);margin-bottom:22px;">Choose the sentence that logically follows the previous one.</p>
+
+      <div style="background:#EBF8FF;border-radius:12px;padding:22px;margin-bottom:22px;">
+        <p style="font-size:1.2rem;color:var(--text-light);margin-bottom:14px;"><b>Options:</b></p>
+        <p class="sentence-text">A. I think it's going to be perfect for me.</p>
+        <p class="sentence-text">B. And I've still got a chance to win.</p>
+        <p class="sentence-text">C. I've never wanted to change it.</p>
+        <p class="sentence-text">D. It uses so much petrol.</p>
+        <p class="sentence-text">E. It's too expensive to buy.</p>
+        <p class="sentence-text">F. I play it every weekend.</p>
+      </div>
+
+      <div style="background:#F0FFF8;border-radius:12px;padding:22px;margin-bottom:26px;">
+        <p class="sentence-text"><b>Example:</b> I enjoy the game. <b style="color:var(--green);">I play it every weekend.</b></p>
+      </div>
+
+      <div class="sentence-exercise" id="exD1">
+        <p class="sentence-text"><b>1.</b> I'm enjoying the game. <input type="text" class="blank-input" id="exD1a" placeholder="..." style="width:320px;"></p>
+      </div>
+
+      <div class="sentence-exercise" id="exD2">
+        <p class="sentence-text"><b>2.</b> The car costs a lot of money. <input type="text" class="blank-input" id="exD2a" placeholder="..." style="width:320px;"></p>
+      </div>
+
+      <div class="sentence-exercise" id="exD3">
+        <p class="sentence-text"><b>3.</b> The car is costing a lot of money. <input type="text" class="blank-input" id="exD3a" placeholder="..." style="width:320px;"></p>
+      </div>
+
+      <div class="sentence-exercise" id="exD4">
+        <p class="sentence-text"><b>4.</b> I'm liking my new job. <input type="text" class="blank-input" id="exD4a" placeholder="..." style="width:320px;"></p>
+      </div>
+
+      <div class="sentence-exercise" id="exD5">
+        <p class="sentence-text"><b>5.</b> I like my job. <input type="text" class="blank-input" id="exD5a" placeholder="..." style="width:320px;"></p>
+      </div>
+    </div>
+    <button class="check-btn" onclick="checkExerciseD()">✅ Check Answers</button>
+    <div class="feedback" id="feedbackD"></div>
+  </div>
+
+  <div style="text-align:center;margin-top:30px;">
+    <button class="next-btn" onclick="showResults()">🏆 Results →</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="section" id="sectionResults">
+  <div class="section-header">
+    <h2> Lesson Complete!</h2>
+    <p>State Verbs & Action Verbs</p>
+  </div>
+  <div class="results-section">
+    <div class="results-card">
+      <div class="results-emoji" id="resultsEmoji">🌟</div>
+      <h2 id="resultsTitle">Great Work!</h2>
+      <div class="results-score" id="resultsScore">0 points</div>
+      <div class="results-stars" id="resultsStars">⭐⭐⭐</div>
+      <div class="results-details" id="resultsDetails">You did an excellent job!</div>
+      <button class="restart-btn" onclick="restartLesson()">🔄 Try Again</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let score = 0;
+let currentSection = 0;
+const totalSections = 7;
+
+function updateProgress() {
+  const pct = (currentSection / totalSections) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function updateScore() {
+  document.getElementById('scoreDisplay').textContent = score;
+}
+
+function startLesson() {
+  document.getElementById('heroSection').style.display = 'none';
+  currentSection = 1;
+  updateProgress();
+  showSection(1);
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function showSection(n) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('section' + n);
+  if (el) el.classList.add('active');
+  currentSection = n;
+  updateProgress();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function goToSection(n) {
+  score += 10;
+  updateScore();
+  showSection(n);
+}
+
+function normalize(str) {
+  return str.trim().toLowerCase().replace(/[.,!?;:'"]/g, '').replace(/\s+/g, ' ');
+}
+
+const answersA = {
+  exA2sel: 'state',
+  exA3sel: 'action',
+  exA4sel: 'state',
+  exA5sel: 'action',
+  exA6sel: 'state'
+};
+
+function checkExerciseA() {
+  let correct = 0;
+  let total = Object.keys(answersA).length;
+  for (let key in answersA) {
+    const sel = document.getElementById(key);
+    if (!sel) continue;
+    const isCorrect = sel.value === answersA[key];
+    const parent = sel.closest('.sentence-exercise');
+    parent.classList.remove('correct', 'wrong');
+    if (isCorrect) {
+      parent.classList.add('correct');
+      sel.style.borderColor = 'var(--green)';
+      sel.style.background = '#F0FFF8';
+      correct++;
+    } else {
+      parent.classList.add('wrong');
+      sel.style.borderColor = 'var(--secondary)';
+      sel.style.background = '#FFF5F5';
+    }
+  }
+  score += correct * 5;
+  updateScore();
+  const fb = document.getElementById('feedbackA');
+  if (correct === total) {
+    fb.className = 'feedback show success';
+    fb.textContent = ' Excellent! All answers are correct!';
+  } else {
+    fb.className = 'feedback show info';
+    fb.innerHTML = 'Correct: ' + correct + ' out of ' + total + '. Hint: <b>is</b>, <b>own</b>, <b>love</b> are state verbs. <b>drive</b>, <b>go</b> are action verbs.';
+  }
+}
+
+const answersB = {
+  exB1sel: "I think",
+  exB2sel: "I have",
+  exB4sel: "I see",
+  exB5sel: "you're having",
+  exB6sel: "you're thinking",
+  exB7sel: "I come",
+  exB8sel: "It weighed"
+};
+
+function checkExerciseB() {
+  let correct = 0;
+  let total = Object.keys(answersB).length;
+  for (let key in answersB) {
+    const sel = document.getElementById(key);
+    if (!sel) continue;
+    const isCorrect = sel.value === answersB[key];
+    const parent = sel.closest('.sentence-exercise');
+    parent.classList.remove('correct', 'wrong');
+    if (isCorrect) {
+      parent.classList.add('correct');
+      sel.style.borderColor = 'var(--green)';
+      sel.style.background = '#F0FFF8';
+      correct++;
+    } else {
+      parent.classList.add('wrong');
+      sel.style.borderColor = 'var(--secondary)';
+      sel.style.background = '#FFF5F5';
+    }
+  }
+  score += correct * 5;
+  updateScore();
+  const fb = document.getElementById('feedbackB');
+  if (correct === total) {
+    fb.className = 'feedback show success';
+    fb.textContent = '🎉 Brilliant! All answers are correct!';
+  } else {
+    fb.className = 'feedback show info';
+    fb.innerHTML = 'Correct: ' + correct + ' out of ' + total + '. Remember: think = believe (state), think = considering (action). have = own (state), have = eating/drinking (action).';
+  }
+}
+
+const answersC = {
+  exC1a: ["are being"],
+  exC2a: ["is", "'s"],
+  exC3a: ["are being", "'re being"],
+  exC4a: ["are", "'re"],
+  exC5a: ["is being", "'s being"]
+};
+
+function checkExerciseC() {
+  let correct = 0;
+  let total = Object.keys(answersC).length;
+  for (let key in answersC) {
+    const input = document.getElementById(key);
+    if (!input) continue;
+    const userAnswer = normalize(input.value);
+    const validAnswers = answersC[key];
+    const isCorrect = validAnswers.some(v => normalize(v) === userAnswer);
+    input.classList.remove('correct-input', 'wrong-input');
+    if (isCorrect) {
+      input.classList.add('correct-input');
+      correct++;
+    } else {
+      input.classList.add('wrong-input');
+    }
+  }
+  score += correct * 5;
+  updateScore();
+  const fb = document.getElementById('feedbackC');
+  if (correct === total) {
+    fb.className = 'feedback show success';
+    fb.textContent = ' Great job! All answers are correct!';
+  } else {
+    fb.className = 'feedback show info';
+    fb.innerHTML = 'Correct: ' + correct + ' out of ' + total + '. Hint: <b>being</b> is for temporary behaviour, <b>is/are</b> is for a permanent state.';
+  }
+}
+
+const answersD = {
+  exD1a: ["And I've still got a chance to win", "And I've still got a chance to win."],
+  exD2a: ["It uses so much petrol", "It uses so much petrol."],
+  exD3a: ["It's too expensive to buy", "It's too expensive to buy."],
+  exD4a: ["I think it's going to be perfect for me", "I think it's going to be perfect for me."],
+  exD5a: ["I've never wanted to change it", "I've never wanted to change it."]
+};
+
+function checkExerciseD() {
+  let correct = 0;
+  let total = Object.keys(answersD).length;
+  for (let key in answersD) {
+    const input = document.getElementById(key);
+    if (!input) continue;
+    const userAnswer = normalize(input.value);
+    const validAnswers = answersD[key];
+    const isCorrect = validAnswers.some(v => normalize(v) === userAnswer);
+    input.classList.remove('correct-input', 'wrong-input');
+    if (isCorrect) {
+      input.classList.add('correct-input');
+      correct++;
+    } else {
+      input.classList.add('wrong-input');
+    }
+  }
+  score += correct * 5;
+  updateScore();
+  const fb = document.getElementById('feedbackD');
+  if (correct === total) {
+    fb.className = 'feedback show success';
+    fb.textContent = ' Excellent! All pairs are correct!';
+  } else {
+    fb.className = 'feedback show info';
+    fb.innerHTML = 'Correct: ' + correct + ' out of ' + total + '. Continuous = short period, Simple = permanent state.';
+  }
+}
+
+function showResults() {
+  score += 10;
+  updateScore();
+  showSection('Results');
+  const maxScore = 210;
+  const pct = Math.min(score / maxScore, 1);
+  const emoji = document.getElementById('resultsEmoji');
+  const title = document.getElementById('resultsTitle');
+  const scoreEl = document.getElementById('resultsScore');
+  const stars = document.getElementById('resultsStars');
+  const details = document.getElementById('resultsDetails');
+  scoreEl.textContent = score + ' points';
+  if (pct >= 0.9) {
+    emoji.textContent = '🏆';
+    title.textContent = 'Outstanding!';
+    stars.textContent = '⭐⭐⭐⭐⭐';
+    details.textContent = 'You have mastered State & Action Verbs!';
+  } else if (pct >= 0.7) {
+    emoji.textContent = '';
+    title.textContent = 'Great Work!';
+    stars.textContent = '⭐⭐⭐⭐';
+    details.textContent = 'You have a good understanding of State and Action verbs!';
+  } else if (pct >= 0.5) {
+    emoji.textContent = '👍';
+    title.textContent = 'Good Job!';
+    stars.textContent = '⭐⭐⭐';
+    details.textContent = 'Not bad! Review the theory and try again.';
+  } else {
+    emoji.textContent = '💪';
+    title.textContent = 'Keep Trying!';
+    stars.textContent = '⭐⭐';
+    details.textContent = 'Review the theory and try again. You can do it!';
+  }
+  updateProgress();
+}
+
+function restartLesson() {
+  score = 0;
+  updateScore();
+  document.querySelectorAll('.blank-input').forEach(el => {
+    el.value = '';
+    el.classList.remove('correct-input', 'wrong-input');
+    el.style.borderColor = '';
+    el.style.background = '';
+  });
+  document.querySelectorAll('select').forEach(el => {
+    el.selectedIndex = 0;
+    el.style.borderColor = '';
+    el.style.background = '';
+  });
+  document.querySelectorAll('.sentence-exercise').forEach(el => {
+    el.classList.remove('correct', 'wrong');
+  });
+  document.querySelectorAll('.feedback').forEach(el => {
+    el.className = 'feedback';
+    el.textContent = '';
+  });
+  document.getElementById('heroSection').style.display = 'block';
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  currentSection = 0;
+  updateProgress();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+</script>
+
+</body>
+</html>
+
